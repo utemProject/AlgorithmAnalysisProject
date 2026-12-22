@@ -2,6 +2,7 @@
 # Part 2: Dynamic Programming (Coin Denomination) for Zero-Waste Eco-Crate Packing (SDG 12)
 
 
+
 def pack_crates_dp(total_weight_kg, crate_sizes=None):
   """
     Calculates the minimum number of reusable eco-crates needed to pack the
