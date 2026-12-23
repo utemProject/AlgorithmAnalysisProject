@@ -1,0 +1,26 @@
+algorithm,case,input_size,avg_seconds,repeats
+job_sequencing,best,100,0.00004620,5
+job_sequencing,best,500,0.00039960,5
+job_sequencing,best,1000,0.00035284,5
+job_sequencing,best,2500,0.00101548,5
+job_sequencing,best,5000,0.00205374,5
+job_sequencing,average,100,0.00004436,5
+job_sequencing,average,500,0.00026164,5
+job_sequencing,average,1000,0.00091534,5
+job_sequencing,average,2500,0.00157800,5
+job_sequencing,average,5000,0.00509402,5
+job_sequencing,worst,100,0.00015518,5
+job_sequencing,worst,500,0.00224730,5
+job_sequencing,worst,1000,0.00788920,5
+job_sequencing,worst,2500,0.04025314,5
+job_sequencing,worst,5000,0.17154280,5
+coin_change_dp,"k=3 crates [1,3,4]",500,0.00007764,5
+coin_change_dp,"k=3 crates [1,3,4]",2000,0.00028942,5
+coin_change_dp,"k=3 crates [1,3,4]",5000,0.00076608,5
+coin_change_dp,"k=3 crates [1,3,4]",10000,0.00166310,5
+coin_change_dp,"k=3 crates [1,3,4]",20000,0.00356100,5
+coin_change_dp,"k=6 crates [1,3,4,5,7,10]",500,0.00010872,5
+coin_change_dp,"k=6 crates [1,3,4,5,7,10]",2000,0.00043092,5
+coin_change_dp,"k=6 crates [1,3,4,5,7,10]",5000,0.00129826,5
+coin_change_dp,"k=6 crates [1,3,4,5,7,10]",10000,0.00236686,5
+coin_change_dp,"k=6 crates [1,3,4,5,7,10]",20000,0.00506464,5
