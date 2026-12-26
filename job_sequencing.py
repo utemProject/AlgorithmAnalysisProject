@@ -34,7 +34,7 @@ def schedule_food_batches(batches):
 
   # Step 1 is line up the food batches from most meals to fewest meals saved,
   # so we can prioritize the batch that saves the most meals first [greedy algorithm]
-  # Time complexity: O(n log n) (fast even the food batches is a loy) [Timsort]
+  # Time complexity: O(n log n) (fast even the food batches is a lot) [Timsort]
   # take the batch list and ask for the meals saved amount and then sort it in desc order
   sorted_batches = sorted(batches, key=lambda b: b["meals_saved"], reverse=True)
 
@@ -85,7 +85,7 @@ def print_rescue_plan(result):
     print("No batches scheduled.")
     return
 
-  print(f"{'Hr':<6} {'ID':<5} {'Food Item':<20} {'Deadline':<10} {'Meals':<8} {'Weight (kg)'}")
+  print(f"{'Hour':<6} {'ID':<5} {'Food Item':<20} {'Deadline':<10} {'Meals':<8} {'Weight (kg)'}")
   print("-" * 65)
   for row in result["schedule"]:
     b = row["batch"]
