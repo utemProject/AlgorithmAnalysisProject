@@ -85,11 +85,11 @@ def print_rescue_plan(result):
     print("No batches scheduled.")
     return
 
-  print(f"{'Hour':<8} {'ID':<5} {'Food Item':<20} {'Deadline':<10} {'Meals':<8} {'Weight (kg)'}")
+  print(f"{'Hr':<6} {'ID':<5} {'Food Item':<20} {'Deadline':<10} {'Meals':<8} {'Weight (kg)'}")
   print("-" * 65)
   for row in result["schedule"]:
     b = row["batch"]
-    print(f"Hour {row['slot_hr']:<3} {b['batch_id']:<5} {b['food_name']:<20} {b['deadline_hr']} hour(s)  {b['meals_saved']:<8} {b['weight_kg']}")
+    print(f"Hr {row['slot_hr']:<3} {b['batch_id']:<5} {b['food_name']:<20} {b['deadline_hr']} hr(s)  {b['meals_saved']:<8} {b['weight_kg']}")
 
   print("-" * 65)
   print(f"Total Meals Saved : {result['total_meals_saved']}")
