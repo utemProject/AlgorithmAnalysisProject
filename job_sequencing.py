@@ -1,23 +1,29 @@
-# job_sequencing.py
 # Part 1: Greedy Job Sequencing Algorithm for Smart Food Bank Rescue (SDG 12)
 
-
+# planning which food batch to be rescued first 
 def schedule_food_batches(batches):
   """
-    Schedules donated food batches to maximize total meals saved before expiry.
-    Each delivery slot is 1 hour, and the van can only deliver 1 batch per hour.
+    Schedules which donated food to be delivered first so can save most food from expired.
+    Each delivery slot is 1 hour.
+    The van can only deliver 1 batch per hour.
 
-    Args:
-        batches (list[dict]): List of food batch dictionaries with keys:
-            batch_id (str), food_name (str), deadline_hr (int),
-            meals_saved (int), weight_kg (int)
+    Arguments:
+        batches (list[dict]) : A list of food batches. Each batch has:
+            batch_id (str)
+            food_name (str)
+            deadline_hr (int)
+            meals_saved (int)
+            weight_kg (int)
 
     Returns:
-        dict: Standardized output containing:
-            schedule (list[dict]), missed_batches (list[dict]),
-            total_meals_saved (int), total_weight_kg (int)
-    """
-  # Edge case: no batches donated
+        dict containing:
+            schedule (list[dict])  
+            missed_batches (list[dict])
+            total_meals_saved (int)
+            total_weight_kg (int)
+   """
+    
+  # if no batch, return empty
   if not batches:
     return {
         "schedule": [],
@@ -26,41 +32,43 @@ def schedule_food_batches(batches):
         "total_weight_kg": 0,
     }
 
-  # 1. Greedy step: sort batches by meals_saved descending (highest impact first)
-  # Time: O(n log n) using Python's Timsort
-  sorted_batches = sorted(
-      batches, key=lambda b: b["meals_saved"], reverse=True
-  )
+  # Step 1 is line up the food batches from most meals to fewest meals saved,
+  # so we can prioritize the batch that saves the most meals first [greedy algorithm]
+  # Time complexity: O(n log n) (fast even the food batches is a loy) [Timsort]
+  # take the batch list and ask for the meals saved amount and then sort it in desc order
+  sorted_batches = sorted(batches, key=lambda b: b["meals_saved"], reverse=True)
 
-  # 2. Create hourly time slots up to the latest expiry deadline
-  # Index 0 = Hour 1, Index 1 = Hour 2, ...
+  # Step 2 is create one empty delivery slot for each hour (follow maximum deadline hours)
+  # choose the highest deadline hour
   max_deadline = max(b["deadline_hr"] for b in sorted_batches)
+  # create the slots based on the max deadline hour
   slots = [None] * max_deadline
 
   missed_batches = []
   total_meals_saved = 0
   total_weight_kg = 0
 
-  # 3. Assign each batch to the latest free slot <= its deadline
+  # Step 3 is assigning the batch to the slot
   for batch in sorted_batches:
     placed = False
-    # Start checking from (deadline - 1) down to 0
-    for slot_idx in range(batch["deadline_hr"] - 1, -1, -1):
-      if slots[slot_idx] is None:
-        slots[slot_idx] = batch
+    # from backward to front
+    for slot_index in range(batch["deadline_hr"] - 1, -1, -1):
+      # if the slot is empty
+      if slots[slot_index] is None:
+        slots[slot_index] = batch
         total_meals_saved += batch["meals_saved"]
         total_weight_kg += batch["weight_kg"]
         placed = True
         break
-
+        
     if not placed:
       missed_batches.append(batch)
 
-  # 4. Format the occupied slots in chronological order (Hour 1, Hour 2, ...)
+  # Step 4 is make a list of the food being delivered in a chronological order (1, 2, 3)
   schedule = []
-  for idx, batch in enumerate(slots):
+  for index, batch in enumerate(slots):
     if batch is not None:
-      schedule.append({"slot_hr": idx + 1, "batch": batch})
+      schedule.append({"slot_hr": index + 1, "batch": batch})
 
   return {
       "schedule": schedule,
@@ -69,25 +77,19 @@ def schedule_food_batches(batches):
       "total_weight_kg": total_weight_kg,
   }
 
-
+# print the food rescue schedule
 def print_rescue_plan(result):
-  """Prints a clean, readable summary of the scheduled food rescue."""
   print("\n=== FOOD RESCUE SCHEDULE (GREEDY JOB SEQUENCING) ===")
+  # if empty
   if not result["schedule"]:
     print("No batches scheduled.")
     return
 
-  print(
-      f"{'Hour':<6} {'ID':<5} {'Food Item':<20} {'Deadline':<10} {'Meals':<8}"
-      f" {'Weight (kg)'}"
-  )
+  print(f"{'Hour':<8} {'ID':<5} {'Food Item':<20} {'Deadline':<10} {'Meals':<8} {'Weight (kg)'}")
   print("-" * 65)
-  for entry in result["schedule"]:
-    b = entry["batch"]
-    print(
-        f"Hr {entry['slot_hr']:<3} {b['batch_id']:<5} {b['food_name']:<20} "
-        f"{b['deadline_hr']} hr(s)   {b['meals_saved']:<8} {b['weight_kg']}"
-    )
+  for row in result["schedule"]:
+    b = row["batch"]
+    print(f"Hour {row['slot_hr']:<3} {b['batch_id']:<5} {b['food_name']:<20} {b['deadline_hr']} hour(s)  {b['meals_saved']:<8} {b['weight_kg']}")
 
   print("-" * 65)
   print(f"Total Meals Saved : {result['total_meals_saved']}")
@@ -98,7 +100,7 @@ def print_rescue_plan(result):
     print(f"Missed/Expired    : {missed_names}")
 
 
-# Standalone test block (won't run when imported by main.py)
+# test data
 if __name__ == "__main__":
   sample_batches = [
       {
