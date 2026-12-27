@@ -1,82 +1,102 @@
-"""Option 1 - Greedy algorithm: Huffman coding.
+import heapq # use it to get the two smallest counts quickly
 
-Idea: readings that happen often get short codes, rare readings get long codes.
-Greedy choice: always merge the two groups with the smallest counts.
-"""
-import heapq
-
-
+# Count how many times each reading appears
+# Time - O(n)
 def count_symbols(readings):
-    """Count how many times each reading appears. Time O(n)."""
     counts = {}
+    
     for value in readings:
-        counts[value] = counts.get(value, 0) + 1
+        # if present in counts
+        if value in counts:
+            counts[value] = counts[value] + 1 
+        # if not present in counts
+        else:
+            counts[value] = 1
+            
     return counts
 
-
+# Join the two smallest counts to build the Huffman tree
+# Keep merging until became one tree
+# Time - O(k log k)
 def build_tree(counts):
-    """Merge the two smallest nodes until one tree is left. Time O(k log k).
-
-    Heap item: (count, order, node). `order` breaks ties so that nodes
-    themselves are never compared. A leaf node is ("leaf", symbol) and an
-    inner node is ("node", left, right).
-    """
     if not counts:
+        # cant use print here or else will crash (trust me)
         raise ValueError("Cannot build a Huffman tree from no readings")
+    
+    # store reading
     heap = []
-    for order, symbol in enumerate(sorted(counts)):
-        heap.append((counts[symbol], order, ("leaf", symbol)))
+    
+    for order, reading in enumerate(sorted(counts)):
+        heap.append((counts[reading], order, ("leaf", reading)))
+    
+    # arrange it so the smallest is in front
     heapq.heapify(heap)
     order = len(heap)
+    
     while len(heap) > 1:
         count_a, _, node_a = heapq.heappop(heap)   # smallest
         count_b, _, node_b = heapq.heappop(heap)   # second smallest
         heapq.heappush(heap, (count_a + count_b, order, ("node", node_a, node_b)))
         order += 1
-    return heap[0][2]
+        
+    bag = heap[0]
+    return bag[2]
 
-
+# add 0 on left, 1 on right for the binary code
 def build_codes(tree):
-    """Walk the tree: left adds '0', right adds '1'. Uses a stack, no recursion."""
     codes = {}
     stack = [(tree, "")]
-    while stack:
+    
+    while len(stack) > 0:
         node, path = stack.pop()
+        
+        # if below no child
         if node[0] == "leaf":
-            codes[node[1]] = path or "0"           # only one symbol: use '0'
+            # use code but if only one ready then use 0
+            codes[node[1]] = path or "0"
+        # if below have child
         else:
             stack.append((node[1], path + "0"))
             stack.append((node[2], path + "1"))
+            
     return codes
 
-
+# stick the binary code together
 def encode(readings, codes):
-    """Replace every reading with its code. Returns a string of 0s and 1s."""
     return "".join([codes[value] for value in readings])
 
-
-def decode(bits, codes, how_many):
-    """Read bits until a full code is matched. Stops after `how_many` readings."""
-    lookup = {code: symbol for symbol, code in codes.items()}
+# split the encode
+def decode(bits, codes, total_readings):
+    lookup = {}
+    
+    for reading, code in codes.items():
+        lookup[code] = reading
+    
     readings, current = [], ""
+    
     for bit in bits:
-        if len(readings) == how_many:
-            break                                  # the rest is padding
+        # stop when have all the readings
+        if len(readings) == total_readings:
+            break        
+                                  
         current += bit
+        
         if current in lookup:
             readings.append(lookup[current])
             current = ""
-    if len(readings) != how_many:
+            
+    if len(readings) != total_readings:
         raise ValueError("Message is incomplete")
+    
     return readings
 
-
+# pack the bits into bytes (into numbers 0-255)
 def to_bytes(bits):
-    """Pack the bits into real bytes, padding the end with 0s."""
+    # add zero at the end if not enough 8 bits
     padded = bits + "0" * (-len(bits) % 8)
+    
     return bytes(int(padded[i:i + 8], 2) for i in range(0, len(padded), 8))
 
-
+# unpack the bytes into bits (0, 1)
 def to_bits(data):
-    """Unpack bytes back into a string of 0s and 1s."""
     return "".join(f"{byte:08b}" for byte in data)
