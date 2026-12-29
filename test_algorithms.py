@@ -1,11 +1,8 @@
-"""Run:  python -m unittest -v"""
 import math
 import random
 import unittest
-
 import binomial
 import huffman
-
 
 class HuffmanTests(unittest.TestCase):
     def round_trip(self, readings):
@@ -23,7 +20,7 @@ class HuffmanTests(unittest.TestCase):
         self.assertEqual(self.round_trip([0, 0, 0]), {0: "0"})
 
     def test_known_average_length(self):
-        counts = {"Zero": 70, "Low": 15, "Medium": 10, "High": 5}
+        counts = {"S": 70, "P": 15, "R": 10, "Q": 5}
         codes = huffman.build_codes(huffman.build_tree(counts))
         self.assertAlmostEqual(sum(counts[s] * len(codes[s]) for s in counts) / 100, 1.45)
 
@@ -36,7 +33,6 @@ class HuffmanTests(unittest.TestCase):
             huffman.build_tree({})
         with self.assertRaises(ValueError):
             huffman.decode("0", {1: "00", 2: "1", 3: "01"}, 1)
-
 
 class BinomialTests(unittest.TestCase):
     def test_against_python(self):
@@ -53,13 +49,13 @@ class BinomialTests(unittest.TestCase):
         traps, chance, history = binomial.plan_traps(8, 0.8, 0.95)
         self.assertEqual(traps, 13)
         self.assertAlmostEqual(chance, 0.969965, places=5)
-        self.assertLess(history[-2][1], 0.95)          # 12 traps is not enough
+        # 12 traps is not enough
+        self.assertLess(history[-2][1], 0.95)          
 
     def test_bad_input(self):
         for bad in [(0, .8, .95), (8, 0, .95), (8, .8, 1)]:
             with self.assertRaises(ValueError):
                 binomial.plan_traps(*bad)
-
 
 if __name__ == "__main__":
     unittest.main()

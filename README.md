@@ -1,28 +1,25 @@
-# DengueSignal
+# Low-Data Mosquito Trap Alerts (SDG 3)
 
-BAXU2113 Algorithm Analysis, Track A. SDG 3: Good Health and Well-being.
+Run on Windows:
 
-- Greedy algorithm: Huffman coding (`huffman.py`)
-- Dynamic programming: Binomial Coefficient (`binomial.py`)
+    py main.py          menu
+    py main.py demo     full demo
+    py -m unittest test_algorithms
+    py benchmark.py     timing charts (needs matplotlib)
 
-## Run it (Python 3)
+## Data (real)
 
-```
-python main.py                                          # menu
-python main.py demo                                     # full demo
-python main.py plan --need 8 --arrive 0.8 --confidence 0.95
-python -m unittest -v                                   # 9 tests
-```
+Encarnação, J. (2026). Smart-trap hourly detections of female Aedes mosquitoes,
+Barcelona, 2020-2026 (Version v1) [Data set]. Zenodo.
+https://doi.org/10.5281/zenodo.24568716 - licence CC BY 4.0
 
-Only the timing charts need an extra package:
+- data/week1_training.csv: 22 to 28 July 2024, traps ASPB 1 to ASPB 5
+- data/week2_to_send.csv: 29 July to 4 August 2024, same traps
 
-```
-pip install -r requirements.txt
-python benchmark.py                                     # overwrites the timing files in results/
-```
+Changes made: two weeks and five traps were selected and the columns were renamed.
+To make both files again, put smart_trap_hourly.csv in data/ and run: py trap_data.py
+benchmark.py uses generated inputs only to measure speed.
 
-## Files
-
-- `trap_data.py` makes the trap readings. They are SIMULATED, not field data.
-- `data/` holds the two sample weeks. Week 1 teaches the codes, week 2 is compressed.
-- `results/` holds the timing CSV files, charts and saved program output used in the report.
+Timing results in results/ were measured on Windows 11, Intel Core i7-1195G7,
+16 GB RAM, Python 3.14.3. Running benchmark.py again replaces them, and the
+times will change a little on every run.

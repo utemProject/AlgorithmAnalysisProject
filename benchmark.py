@@ -1,4 +1,3 @@
-"""Times both algorithms, saves CSV files and draws the growth charts."""
 import csv
 import math
 import platform
@@ -7,14 +6,11 @@ import statistics
 import time
 import tracemalloc
 from pathlib import Path
-
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-
 import binomial
 import huffman
-
 OUT = Path(__file__).parent / "results"
 OUT.mkdir(exist_ok=True)
 RUNS = 7
@@ -24,14 +20,13 @@ plt.rcParams.update({"font.size": 12, "axes.spines.top": False, "axes.spines.rig
 
 
 def timed(function, *args):
-    """Median time of several runs, in milliseconds."""
+    # Median time of several runs, in milliseconds
     times = []
     for _ in range(RUNS):
         start = time.perf_counter()
         function(*args)
         times.append((time.perf_counter() - start) * 1000)
     return statistics.median(times)
-
 
 def peak_kb(function, *args):
     tracemalloc.start()
@@ -40,24 +35,20 @@ def peak_kb(function, *args):
     tracemalloc.stop()
     return peak / 1024
 
-
 def huffman_all(readings):
     codes = huffman.build_codes(huffman.build_tree(huffman.count_symbols(readings)))
     return huffman.encode(readings, codes)
 
-
 def slope(xs, ys):
-    """Slope on a log-log chart: about 1 = linear, about 2 = quadratic."""
+    # Slope on a log-log chart, about 1 = linear, about 2 = quadratic
     lx, ly = [math.log(x) for x in xs], [math.log(y) for y in ys]
     mx, my = statistics.mean(lx), statistics.mean(ly)
     return sum((a - mx) * (b - my) for a, b in zip(lx, ly)) / sum((a - mx) ** 2 for a in lx)
-
 
 def save(name, header, rows):
     with open(OUT / name, "w", newline="") as file:
         csv.writer(file).writerows([header] + rows)
     print("\n" + name, header, *rows, sep="\n")
-
 
 def chart(name, xs, ys, guide, guide_label, xlabel, color):
     fig, ax = plt.subplots(figsize=(6.4, 3.8))
@@ -70,7 +61,6 @@ def chart(name, xs, ys, guide, guide_label, xlabel, color):
     fig.tight_layout()
     fig.savefig(OUT / name)
     plt.close(fig)
-
 
 def main():
     print(platform.platform(), "Python", platform.python_version(), "runs per point:", RUNS)
@@ -106,7 +96,6 @@ def main():
     save("recursive_vs_dp.csv", ["n", "recursive_ms", "dp_ms"],
          [[n, round(timed(binomial.binomial_recursive, n, n // 2), 4),
            round(timed(binomial.binomial_table, n, n // 2), 4)] for n in small])
-
 
 if __name__ == "__main__":
     main()

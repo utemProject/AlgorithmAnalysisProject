@@ -1,47 +1,37 @@
-"""DengueSignal - low-data mosquito trap alerts (SDG 3).
-
-Run:  python main.py            menu
-      python main.py demo       full demo with the sample data
-      python main.py plan --need 8 --arrive 0.8 --confidence 0.95
-"""
 import argparse
 import math
 import random
 from pathlib import Path
-
 import huffman
 from binomial import plan_traps
-from trap_data import MAX_COUNT, load_csv, make_week, save_csv
+from trap_data import MAX_COUNT, load_csv
 
 HERE = Path(__file__).parent
 OLD_WEEK, NEW_WEEK = HERE / "data" / "week1_training.csv", HERE / "data" / "week2_to_send.csv"
-FIXED_BITS = 4            # 0-15 fits in 4 bits without compression
-PACKET_BYTES = 51         # assumed payload limit of one long-range LoRaWAN packet
-NEED, ARRIVE, CONFIDENCE = 8, 0.80, 0.95     # assumptions for the demo
-
+# 0-15 fits in 4 bits without compression
+FIXED_BITS = 4
+# assumed payload limit of one long-range LoRaWAN packet
+PACKET_BYTES = 51
+# assumptions for the demo
+NEED, ARRIVE, CONFIDENCE = 8, 0.80, 0.95
 
 def prepare_data():
-    if not OLD_WEEK.exists():
-        OLD_WEEK.parent.mkdir(exist_ok=True)
-        save_csv(make_week(13, seed=1), OLD_WEEK)
-        save_csv(make_week(13, seed=2), NEW_WEEK)
+    # Two real weeks of smart-trap readings (Barcelona, July to August 2024)
     return load_csv(OLD_WEEK), load_csv(NEW_WEEK)
-
 
 def make_codebook(old_week):
     """Learn the codes from last week's data. All traps store the same codebook."""
     counts = huffman.count_symbols([c for readings in old_week.values() for c in readings])
-    for symbol in range(MAX_COUNT + 1):            # +1 so unseen counts still get a code
+    # +1 so unseen counts still get a code
+    for symbol in range(MAX_COUNT + 1):
         counts[symbol] = counts.get(symbol, 0) + 1
     return counts, huffman.build_codes(huffman.build_tree(counts))
-
 
 def packets(size):
     return math.ceil(size / PACKET_BYTES)
 
-
 def send_reports(show=True):
-    """Compress, send and decode one weekly report per trap."""
+    # Compress, send and decode one weekly report per trap.
     old_week, new_week = prepare_data()
     counts, codes = make_codebook(old_week)
     if show:
@@ -58,13 +48,12 @@ def send_reports(show=True):
         ok = huffman.decode(huffman.to_bits(message), codes, len(readings)) == readings
         rows.append((trap, fixed, len(message), ok, sum(readings)))
         if show:
-            print(f"{trap}  {fixed:>3} B  {len(message):>4} B  {1 - len(message) / fixed:>5.1%}"
+            print(f"{trap:<7}  {fixed:>3} B  {len(message):>4} B  {1 - len(message) / fixed:>5.1%}"
                   f"  {packets(fixed)} -> {packets(len(message))}   {ok}")
     total_fixed, total_new = sum(r[1] for r in rows), sum(r[2] for r in rows)
     if show:
         print(f"TOTAL   {total_fixed:>4} B  {total_new:>4} B  {1 - total_new / total_fixed:>5.1%}")
     return rows
-
 
 def show_plan(need, arrive, confidence, label=""):
     traps, chance, history = plan_traps(need, arrive, confidence)
@@ -75,13 +64,11 @@ def show_plan(need, arrive, confidence, label=""):
         print("  Not reachable with 200 traps")
     return traps, chance
 
-
 def simulate(traps, need, arrive, weeks=1_000_000, seed=3):
-    """Check the DP answer by rolling dice for many pretend weeks."""
+    # Check the DP answer by rolling dice for many pretend weeks.
     rng = random.Random(seed)
     good = sum(sum(rng.random() < arrive for _ in range(traps)) >= need for _ in range(weeks))
     return good / weeks
-
 
 def demo():
     rows = send_reports()
@@ -96,15 +83,13 @@ def demo():
     for trap, _, _, _, total in sorted(rows, key=lambda r: -r[4])[:3]:
         print(f"  {trap}: {total} mosquitoes this week")
 
-
 def ask(text, kind, default):
     answer = input(f"{text} [{default}]: ").strip()
     return kind(answer) if answer else default
 
-
 def menu():
     while True:
-        print("\n=== DengueSignal ===\n1. Compress and send weekly reports\n"
+        print("\n=== Mosquito Trap Alerts ===\n1. Compress and send weekly reports\n"
               "2. Plan how many traps to install\n3. Full demo\n4. Quit")
         choice = input("Choose 1-4: ").strip()
         try:
@@ -122,9 +107,8 @@ def menu():
         except ValueError as error:
             print("Input problem:", error)
 
-
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="DengueSignal")
+    parser = argparse.ArgumentParser(description="Mosquito Trap Alerts")
     parser.add_argument("mode", nargs="?", default="menu", choices=["menu", "demo", "plan"])
     parser.add_argument("--need", type=int, default=NEED)
     parser.add_argument("--arrive", type=float, default=ARRIVE)
