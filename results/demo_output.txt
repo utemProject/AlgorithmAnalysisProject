@@ -1,39 +1,31 @@
 
 STEP 1  Huffman codebook (learned from week 1)
 count  seen  code
-    0  1570  1
-    1   413  01
-    2   133  001
-    3    50  0001
-    4    15  00000
-    5     8  000010
-    8     2  000011101
-   11     1  000011000
-   12     1  000011001
-   13     1  000011010
-   14     1  000011011
-   15     1  000011100
-    6     1  0000111100
-    7     1  0000111101
-    9     1  0000111110
-   10     1  0000111111
+    0   678  1
+    1   108  01
+    2    29  000
+    3    20  0010
+    4     9  00110
+    6     2  00111100
+   12     1  00111000
+   13     1  00111001
+   14     1  00111010
+   15     1  00111011
+    5     1  001111010
+    7     1  001111011
+    8     1  001111100
+    9     1  001111101
+   10     1  001111110
+   11     1  001111111
 
 STEP 2  Compress the week 2 reports
 trap     fixed  Huffman  saved  packets  decoded OK
-TRAP-01   84 B    26 B  69.0%  2 -> 1   True
-TRAP-02   84 B    33 B  60.7%  2 -> 1   True
-TRAP-03   84 B    42 B  50.0%  2 -> 1   True
-TRAP-04   84 B    29 B  65.5%  2 -> 1   True
-TRAP-05   84 B    30 B  64.3%  2 -> 1   True
-TRAP-06   84 B    33 B  60.7%  2 -> 1   True
-TRAP-07   84 B    33 B  60.7%  2 -> 1   True
-TRAP-08   84 B    32 B  61.9%  2 -> 1   True
-TRAP-09   84 B    34 B  59.5%  2 -> 1   True
-TRAP-10   84 B    47 B  44.0%  2 -> 1   True
-TRAP-11   84 B    24 B  71.4%  2 -> 1   True
-TRAP-12   84 B    32 B  61.9%  2 -> 1   True
-TRAP-13   84 B    43 B  48.8%  2 -> 1   True
-TOTAL   1092 B   438 B  59.9%
+ASPB 1    84 B    40 B  52.4%  2 -> 1   True
+ASPB 2    84 B    30 B  64.3%  2 -> 1   True
+ASPB 3    84 B    32 B  61.9%  2 -> 1   True
+ASPB 4    84 B    31 B  63.1%  2 -> 1   True
+ASPB 5    84 B    23 B  72.6%  2 -> 1   True
+TOTAL    420 B   156 B  62.9%
 
 STEP 3  Binomial DP: how many traps should we install?
 
@@ -57,6 +49,6 @@ Result: Huffman cuts the plan from 17 traps to 13 traps.
 Check: DP says 97.00%, simulation of 1,000,000 weeks says 96.99%
 
 STEP 4  Health office view: check these places first
-  TRAP-10: 193 mosquitoes this week
-  TRAP-13: 174 mosquitoes this week
-  TRAP-03: 165 mosquitoes this week
+  ASPB 1: 147 mosquitoes this week
+  ASPB 3: 80 mosquitoes this week
+  ASPB 4: 71 mosquitoes this week
